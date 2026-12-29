@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мой уютный трекер</title>
+<style>
+:root{--ink:#493b3b;--pink:#f5dce5;--rose:#d98da8;--blue:#dcebf4;--cream:#fffaf6;--brown:#8b675b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff8f4,#f8e9ee 55%,#e8f2f7);font-family:system-ui,-apple-system,sans-serif;color:var(--ink);padding:18px}
+main{max-width:680px;margin:auto}.top{background:#fffaf2;border:1px solid #f0d9d2;border-radius:26px;padding:20px;box-shadow:0 8px 24px #8b675b18}
+h1{font-size:27px;margin:0 0 5px}.muted{color:#8b7774}.date{font-weight:650;margin-top:8px}
+.tabs{display:flex;gap:10px;margin:15px 0}.tabs button,.btn{border:0;border-radius:14px;padding:12px 16px;background:#e8d8dc;color:var(--ink);font-weight:650;font-size:15px}.tabs button.active,.btn.primary{background:#d98da8;color:white}
+.panel{background:#fffaf6;border-radius:24px;padding:18px;margin:14px 0;box-shadow:0 7px 20px #8b675b12}
+.dinoarea{display:flex;align-items:center;gap:14px}.dino{width:112px;flex:none}.speech{background:#f8e7ed;border-radius:18px;padding:13px;flex:1}
+h2{font-size:20px;margin:0 0 12px}.task{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f0e5e2}.task:last-child{border:0}.task input{width:23px;height:23px;accent-color:#d98da8}.taskname{flex:1;font-size:16px}.done .taskname{text-decoration:line-through;color:#9e9290}
+.actions{display:flex;gap:7px}.small{border:0;background:#f2e7e8;border-radius:10px;padding:8px 10px;color:#614e4e}
+input[type=text],textarea{width:100%;padding:12px;border:1px solid #e6d4d1;border-radius:12px;background:white;font:inherit;color:var(--ink)}.addrow{display:flex;gap:8px;margin-top:12px}.addrow input{flex:1}
+.days{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.days label{background:#f4e9ec;padding:7px 9px;border-radius:10px;font-size:13px}
+.hidden{display:none}.foot{font-size:12px;text-align:center;color:#907d79;margin:18px}
+</style>
+</head>
+<body><main>
+<header class="top">
+<h1>Мой уютный трекер 🌷</h1>
+<div>Привет, Ксюня!</div>
+<div class="date" id="clock">Сегодня</div>
+</header>
+<nav class="tabs"><button class="active" id="homeTab" onclick="show('home')">Главная</button><button id="settingsTab" onclick="show('settings')">Настройки</button></nav>
+<section id="home">
+<div class="panel dinoarea">
+<svg class="dino" viewBox="0 0 150 150" role="img" aria-label="Розовый динозаврик Генадий">
+<ellipse cx="76" cy="135" rx="48" ry="9" fill="#ead9dc"/>
+<path d="M37 78 Q23 58 34 39 Q43 20 69 25 Q90 11 109 30 Q127 49 113 76 L120 111 Q117 132 94 132 L53 132 Q31 128 35 108Z" fill="#f3a9bf" stroke="#d982a0" stroke-width="3"/>
+<path d="M48 33 L42 15 Q57 17 64 29 M91 28 Q100 13 112 18 L108 38" fill="#f3a9bf" stroke="#d982a0" stroke-width="3" stroke-linejoin="round"/>
+<ellipse cx="58" cy="67" rx="9" ry="12" fill="white"/><ellipse cx="91" cy="67" rx="9" ry="12" fill="white"/>
+<circle cx="60" cy="69" r="5" fill="#493b3b"/><circle cx="89" cy="69" r="5" fill="#493b3b"/>
+<circle cx="44" cy="85" r="7" fill="#e987a8" opacity=".65"/><circle cx="105" cy="85" r="7" fill="#e987a8" opacity=".65"/>
+<path d="M66 91 Q76 101 86 91" fill="none" stroke="#96576b" stroke-width="3" stroke-linecap="round"/>
+<path d="M52 108 Q75 119 98 108" fill="none" stroke="#f9dbe5" stroke-width="7" stroke-linecap="round"/>
+</svg>
+<div class="speech"><b>Генадий 🦕</b><br><span id="dinoText">Давай сделаем сегодня что-нибудь хорошее!</span><br><small id="progress"></small></div>
+</div>
+<div class="panel"><h2>Мои задачи на сегодня</h2><div id="tasks"></div>
+<div class="addrow"><input id="newTask" type="text" placeholder="Добавить задачу…"><button class="btn primary" onclick="addTask()">＋</button></div>
+</div></section>
+<section id="settings" class="hidden"><div class="panel"><h2>Копия моих данных</h2><p class="muted">Сохрани копию, чтобы не потерять задачи. Данные хранятся в памяти этого устройства.</p><button class="btn primary" onclick="backup()">Скачать копию данных</button><p><label class="btn">Загрузить копию <input hidden type="file" accept="application/json" onchange="restore(event)"></label></p></div></section>
+<div class="foot">Твои задачи сохраняются автоматически на этом устройстве 💗</div>
+</main>
+<script>
+const KEY='moi-treker';
+const defaults=[
+['Домашка',[0,1,2,3,4,5,6]],['Читать хотя бы 10 страниц',[0,1,2,3,4,5,6]],['Меньше сладкого',[0,1,2,3,4,5,6]],
+['Музыка',[1,2,3,4,5,6]],['Волейбол',[0,2,4]],['Воскресная школа',[0]],['Гитара',[1]],['Колокольный звон',[6]]
+];
+let data;
+try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!data||!Array.isArray(data.tasks))data={tasks:defaults.map((x,i)=>({id:i+1,name:x[0],days:x[1],checks:{}}))};
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function today(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function day(){return (new Date().getDay()+6)%7}
+function render(){
+let d=new Date();document.getElementById('clock').textContent=d.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+let list=data.tasks.filter(t=>t.days.includes(day()));let checked=list.filter(t=>t.checks[today()]).length;
+document.getElementById('progress').textContent=`Выполнено ${checked} из ${list.length}`;
+document.getElementById('dinoText').textContent=checked===list.length&&list.length?'Ура! Ты справилась! Я очень рад!':'Каждая маленькая победа — уже успех!';
+document.getElementById('tasks').innerHTML=list.map(t=>`<div class="task ${t.checks[today()]?'done':''}"><input type="checkbox" ${t.checks[today()]?'checked':''} onchange="toggle(${t.id},this.checked)"><span class="taskname">${esc(t.name)}</span><span class="actions"><button class="small" onclick="editTask(${t.id})">✎</button><button class="small" onclick="delTask(${t.id})">×</button></span></div>`).join('')||'<p class="muted">На сегодня задач нет. Можно отдохнуть 🌸</p>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toggle(id,v){let t=data.tasks.find(x=>x.id===id);t.checks[today()]=v;save()}
+function addTask(){let el=document.getElementById('newTask'),name=el.value.trim();if(!name)return;data.tasks.push({id:Date.now(),name,days:[0,1,2,3,4,5,6],checks:{}});el.value='';save()}
+function editTask(id){let t=data.tasks.find(x=>x.id===id),n=prompt('Измени название задачи:',t.name);if(n===null)return;if(n.trim())t.name=n.trim();save()}
+function delTask(id){if(confirm('Удалить эту задачу?')){data.tasks=data.tasks.filter(x=>x.id!==id);save()}}
+function show(which){document.getElementById('home').classList.toggle('hidden',which!=='home');document.getElementById('settings').classList.toggle('hidden',which!=='settings');document.getElementById('homeTab').classList.toggle('active',which==='home');document.getElementById('settingsTab').classList.toggle('active',which==='settings')}
+function backup(){let a=document.createElement('a'),b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});a.href=URL.createObjectURL(b);a.download='moi-treker-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x||!Array.isArray(x.tasks))throw Error();if(confirm('Заменить текущие данные копией?')){data=x;save();alert('Копия загружена!')}}catch(err){alert('Не удалось прочитать файл копии.')}e.target.value=''};r.readAsText(f)}
+render();setInterval(()=>{let s=new Date().getSeconds();if(s===0)render()},1000);
+</script></body></html>
